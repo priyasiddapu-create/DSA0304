@@ -1,0 +1,13 @@
+# Finite State Machine for Plural Forms
+
+word = input("Enter a noun: ")
+
+if word.endswith("y") and word[-2] not in "aeiou":
+    plural = word[:-1] + "ies"
+elif word.endswith(("s", "x", "z", "ch", "sh")):
+    plural = word + "es"
+else:
+    plural = word + "s"
+
+print("Singular :", word)
+print("Plural   :", plural)
