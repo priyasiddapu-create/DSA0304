@@ -1,0 +1,17 @@
+import re
+
+r = input("Reg No: ")
+e = input("Email: ")
+c = input("Course: ")
+s = input("Semester: ")
+m = input("Mobile: ")
+
+ok = (
+    re.fullmatch(r"\d{2}[A-Z]{2}\d{3}", r) and
+    re.fullmatch(r"\w+@college\.edu", e) and
+    re.fullmatch(r"[A-Z]{2}\d{3}", c) and
+    re.fullmatch(r"[1-8]", s) and
+    re.fullmatch(r"[6-9]\d{9}", m)
+)
+
+print("Registration Successful" if ok else "Registration Failed")
