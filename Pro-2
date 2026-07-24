@@ -1,0 +1,14 @@
+import re
+
+products = ["Laptop", "Gaming Laptop", "Mouse", "Keyboard",
+            "Smartphone", "Phone Cover", "Laptop Bag"]
+
+def search(pattern, title, flag=0):
+    result = [p for p in products if re.search(pattern, p, flag)]
+    print(title, ":", result, "Count =", len(result))
+
+search("^Laptop$", "Exact")
+search("^Smart", "Prefix")
+search("Bag$", "Suffix")
+search("Phone", "Partial")
+search("laptop", "Case-Insensitive", re.IGNORECASE)
