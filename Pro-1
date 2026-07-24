@@ -1,0 +1,26 @@
+import re
+
+resume = """
+Name: Rahul Sharma
+Email: rahul@gmail.com
+Phone: 9876543210
+Skills: Python, Java, SQL
+Experience: 3 years
+"""
+
+name = re.search(r"Name:\s*(.*)", resume).group(1)
+email = re.search(r"\S+@\S+\.\S+", resume).group()
+phone = re.search(r"\d{10}", resume).group()
+skills = [s for s in ["Python","Java","SQL","Machine Learning","NLP"] if re.search(s, resume, re.I)]
+exp = int(re.search(r"\d+(?=\s*years)", resume, re.I).group())
+
+print("Name:", name)
+print("Email:", email)
+print("Phone:", phone)
+print("Skills:", ", ".join(skills))
+print("Experience:", exp, "Years")
+
+if exp >= 2 and "Python" in skills:
+    print("Eligible")
+else:
+    print("Not Eligible")
