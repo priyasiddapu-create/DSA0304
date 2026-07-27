@@ -1,0 +1,16 @@
+trans = {
+    ('q0','a'):'q1', ('q0','b'):'q0',
+    ('q1','a'):'q1', ('q1','b'):'q2',
+    ('q2','a'):'q1', ('q2','b'):'q0'
+}
+
+s = input("Enter string: ")
+state = 'q0'
+path = [state]
+
+for ch in s:
+    state = trans[(state, ch)]
+    path.append(state)
+
+print("Transition Path:", " → ".join(path))
+print("Accepted" if state == 'q2' else "Rejected")

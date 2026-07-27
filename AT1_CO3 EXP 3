@@ -1,0 +1,14 @@
+import re
+
+t = "Meeting on 12/09/2026 Call 9876543210 #NLP @OpenAI natural language processing"
+
+c = int(input("1.Date 2.Phone 3.Hashtag 4.Mention: "))
+
+if c == 1:
+    print(re.findall(r"\d{2}/\d{2}/\d{4}", t))
+elif c == 2:
+    print(re.findall(r"[6-9]\d{9}", t))
+elif c == 3:
+    print(re.findall(r"#\w+", t))
+elif c == 4:
+    print(re.findall(r"@\w+", t))

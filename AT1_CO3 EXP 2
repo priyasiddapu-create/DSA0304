@@ -1,0 +1,11 @@
+import re
+
+email = input("Email: ")
+password = input("Password: ")
+mobile = input("Mobile: ")
+
+print("Valid Email" if re.fullmatch(r"[A-Za-z][A-Za-z0-9._]*@[A-Za-z]+\.(com|org|edu|net|in)", email) else "Invalid Email")
+
+print("Strong Password" if re.fullmatch(r"(?=.*[A-Z])(?=.*[a-z])(?=.*\d)(?=.*[@#$%&!]).{8,}", password) else "Weak Password")
+
+print("Valid Mobile Number" if re.fullmatch(r"[6-9]\d{9}", mobile) else "Invalid Mobile Number")
