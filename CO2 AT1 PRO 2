@@ -1,0 +1,32 @@
+words = ["unhappy", "happiness", "happily"]
+results = []
+
+for word in words:
+
+    if word.startswith("un"):
+        root = "happy"
+        affix = "un"
+        kind = "Prefix"
+
+    elif word.endswith("ness"):
+        root = "happy"
+        affix = "ness"
+        kind = "Suffix"
+
+    elif word.endswith("ly"):
+        root = "happy"
+        affix = "ly"
+        kind = "Suffix"
+
+    else:
+        root = word
+        affix = "-"
+        kind = "-"
+
+    results.append([word, root, affix, kind, root])
+
+print(f"{'Word':<12}{'Root':<10}{'Affix':<10}{'Type':<10}{'Normalized'}")
+print("-" * 55)
+
+for row in results:
+    print(f"{row[0]:<12}{row[1]:<10}{row[2]:<10}{row[3]:<10}{row[4]}")

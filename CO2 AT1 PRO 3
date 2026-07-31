@@ -1,0 +1,32 @@
+words = ["played", "player", "playing"]
+results = []
+
+for word in words:
+
+    if word.endswith("ed"):
+        root = "play"
+        affix = "ed"
+        kind = "Inflectional"
+
+    elif word.endswith("er"):
+        root = "play"
+        affix = "er"
+        kind = "Derivational"
+
+    elif word.endswith("ing"):
+        root = "play"
+        affix = "ing"
+        kind = "Inflectional"
+
+    else:
+        root = word
+        affix = "-"
+        kind = "-"
+
+    results.append([word, root, affix, kind, root])
+
+print("Word\t\tRoot\tAffix\tType\t\tNormalized")
+print("-" * 60)
+
+for row in results:
+    print(f"{row[0]}\t\t{row[1]}\t{row[2]}\t{row[3]}\t{row[4]}")

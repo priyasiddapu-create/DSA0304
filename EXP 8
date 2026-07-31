@@ -1,0 +1,18 @@
+import random
+
+# Simple probabilistic POS dictionary
+pos_tags = {
+    "i": ["PRON"],
+    "love": ["VERB", "NOUN"],
+    "python": ["NOUN"],
+    "is": ["VERB"],
+    "easy": ["ADJ"]
+}
+
+sentence = "I love python"
+words = sentence.lower().split()
+
+print("POS Tags:")
+for word in words:
+    tag = random.choice(pos_tags.get(word, ["UNKNOWN"]))
+    print(word, "->", tag)

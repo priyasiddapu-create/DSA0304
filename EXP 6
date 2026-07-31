@@ -1,0 +1,22 @@
+import random
+
+text = "I love python I love programming python is easy"
+words = text.lower().split()
+
+# Build bigrams
+bigrams = {}
+for i in range(len(words) - 1):
+    bigrams.setdefault(words[i], []).append(words[i + 1])
+
+# Generate text
+word = "i"
+result = [word]
+
+for _ in range(7):
+    if word not in bigrams:
+        break
+    word = random.choice(bigrams[word])
+    result.append(word)
+
+print("Generated Text:")
+print(" ".join(result))
