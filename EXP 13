@@ -1,0 +1,14 @@
+import nltk
+from nltk import CFG
+from nltk.parse import ChartParser
+
+grammar = CFG.fromstring("""
+S -> NP VP
+NP -> 'I'
+VP -> 'run'
+""")
+
+parser = ChartParser(grammar)
+
+for tree in parser.parse("I run".split()):
+    print(tree)

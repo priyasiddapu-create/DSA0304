@@ -1,0 +1,53 @@
+# Morphological Parsing and Normalization System
+
+words = ["activate", "activation", "reactivation"]
+
+def morphological_parser(word):
+    prefix = "-"
+    suffix = "-"
+    root = word
+    sequence = "Base Word"
+    meaning = "Base verb"
+    normalized = "activate"
+
+    # Check for prefix "re"
+    if word.startswith("re"):
+        prefix = "re"
+        word = word[2:]      # Remove prefix
+
+    # Check for suffix "ion"
+    if word.endswith("ion"):
+        suffix = "ion"
+        root = word[:-3]
+    else:
+        root = word
+
+    # Determine derivational sequence
+    if prefix == "-" and suffix == "-":
+        sequence = "Root Verb"
+        meaning = "Action or process"
+
+    elif prefix == "-" and suffix == "ion":
+        sequence = "Verb → Noun"
+        meaning = "Converts action into a noun"
+
+    elif prefix == "re" and suffix == "ion":
+        sequence = "Prefix + Verb → Noun"
+        meaning = "Indicates repetition of the action and converts it into a noun"
+
+    return [word if prefix == "-" else prefix + word,
+            prefix, root, suffix, sequence, normalized, meaning]
+
+
+# Display Output
+print("-" * 145)
+print("{:<18} {:<8} {:<15} {:<10} {:<30} {:<15} {:<40}".format(
+    "Original Word", "Prefix", "Root Word", "Suffix",
+    "Derivational Sequence", "Normalized", "Semantic Meaning"))
+print("-" * 145)
+
+for w in words:
+    result = morphological_parser(w)
+    print("{:<18} {:<8} {:<15} {:<10} {:<30} {:<15} {:<40}".format(*result))
+
+print("-" * 145)

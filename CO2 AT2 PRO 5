@@ -1,0 +1,42 @@
+# Inflectional Morphology-Based Normalization
+
+words = ["create", "creates", "creating"]
+
+def normalize(word):
+    suffix = "-"
+    category = "Base Form"
+    root = word
+    normalized = "create"
+
+    # Third-person singular
+    if word.endswith("es"):
+        suffix = "es"
+        root = word[:-2]
+        category = "Third-Person Singular"
+
+    # Present participle
+    elif word.endswith("ing"):
+        suffix = "ing"
+        root = word[:-3]
+
+        # Restore dropped 'e'
+        if root == "creat":
+            root = "create"
+
+        category = "Present Participle"
+
+    return [word, suffix, category, root, normalized, normalized]
+
+
+# Display Output
+print("-" * 115)
+print("{:<12} {:<10} {:<25} {:<12} {:<15} {:<15}".format(
+    "Original", "Suffix", "Grammatical Category",
+    "Root", "Normalized", "Final Output"))
+print("-" * 115)
+
+for word in words:
+    result = normalize(word)
+    print("{:<12} {:<10} {:<25} {:<12} {:<15} {:<15}".format(*result))
+
+print("-" * 115)

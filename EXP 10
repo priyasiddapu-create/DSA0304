@@ -1,0 +1,18 @@
+# Initial words and tags
+words = ["The", "dogs", "are", "running", "fast"]
+tags = ["NN", "NN", "NN", "NN", "NN"]   # Initially tag all as Noun
+
+# Apply transformation rules
+for i in range(len(words)):
+    if words[i].lower() in ["is", "am", "are", "was", "were"]:
+        tags[i] = "VB"      # Verb
+    elif words[i].endswith("ing"):
+        tags[i] = "VBG"     # Verb (Present Participle)
+    elif words[i].endswith("s"):
+        tags[i] = "NNS"     # Plural Noun
+    elif words[i].lower() == "the":
+        tags[i] = "DT"      # Determiner
+
+# Display output
+for word, tag in zip(words, tags):
+    print(word, "->", tag)

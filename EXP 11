@@ -1,0 +1,11 @@
+# Simple CFG
+g = {
+    "S": ["I run", "You eat"]
+}
+
+s = input("Enter sentence: ")
+
+if s in g["S"]:
+    print("Accepted")
+else:
+    print("Rejected")

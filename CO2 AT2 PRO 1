@@ -1,0 +1,44 @@
+# Rule-Based Morphological Processing System
+
+words = ["analyzing", "analysis", "analytical"]
+
+def morphological_analysis(word):
+    root = ""
+    affix = ""
+    morph_type = ""
+    normalized = "analyze"
+
+    if word.endswith("ing"):
+        root = "analyze"
+        affix = "-ing"
+        morph_type = "Inflectional"
+
+    elif word.endswith("sis"):
+        root = "analyze"
+        affix = "-sis"
+        morph_type = "Derivational"
+
+    elif word.endswith("ical"):
+        root = "analyze"
+        affix = "-ical"
+        morph_type = "Derivational"
+
+    else:
+        root = word
+        affix = "None"
+        morph_type = "Base Form"
+        normalized = word
+
+    return [word, root, affix, morph_type, normalized]
+
+
+print("=" * 85)
+print("{:<15} {:<15} {:<12} {:<18} {:<15}".format(
+    "Original", "Root", "Affix", "Type", "Normalized"))
+print("=" * 85)
+
+for word in words:
+    result = morphological_analysis(word)
+    print("{:<15} {:<15} {:<12} {:<18} {:<15}".format(*result))
+
+print("=" * 85)

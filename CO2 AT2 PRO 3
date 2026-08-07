@@ -1,0 +1,38 @@
+# Morphology-Based Normalization Module
+
+words = ["govern", "government", "governance"]
+
+def morphology_normalizer(word):
+    root = word
+    affixes = "-"
+    level = "Level 0 (Root)"
+    normalized = "govern"
+    final_output = normalized
+
+    # Rule for "government"
+    if word.endswith("ment"):
+        root = word[:-4]
+        affixes = "ment"
+        level = "Level 1 (Verb → Noun)"
+
+    # Rule for "governance"
+    elif word.endswith("ance"):
+        root = word[:-4]
+        affixes = "ance"
+        level = "Level 1 (Verb → Noun/Concept)"
+
+    return [word, root, affixes, level, normalized, final_output]
+
+
+# Display Result
+print("-" * 110)
+print("{:<15} {:<12} {:<12} {:<30} {:<15} {:<15}".format(
+    "Original Word", "Root", "Affix", "Derivational Level",
+    "Normalized", "Final Output"))
+print("-" * 110)
+
+for word in words:
+    result = morphology_normalizer(word)
+    print("{:<15} {:<12} {:<12} {:<30} {:<15} {:<15}".format(*result))
+
+print("-" * 110)

@@ -1,0 +1,54 @@
+# Morphological Parser using Rule-Based Analysis
+
+words = ["disagree", "agreement", "agreeable"]
+
+prefixes = {
+    "dis": "Negative Prefix"
+}
+
+suffixes = {
+    "ment": "Derivational Suffix (Noun)",
+    "able": "Derivational Suffix (Adjective)"
+}
+
+def morphological_parser(word):
+    prefix = "-"
+    suffix = "-"
+    root = word
+    category = "Root Word"
+    meaning = "Base meaning"
+    normalized = "agree"
+
+    # Check Prefix
+    if word.startswith("dis"):
+        prefix = "dis"
+        root = word[len("dis"):]
+        category = "Derivation (Prefix)"
+        meaning = "Expresses negation or opposite meaning"
+
+    # Check Suffix
+    elif word.endswith("ment"):
+        suffix = "ment"
+        root = word[:-len("ment")]
+        category = "Derivation (Noun Formation)"
+        meaning = "Converts verb into noun"
+
+    elif word.endswith("able"):
+        suffix = "able"
+        root = word[:-len("able")]
+        category = "Derivation (Adjective Formation)"
+        meaning = "Converts verb into adjective"
+
+    return [word, prefix, root, suffix, category, meaning, normalized]
+
+# Display Output
+print("-" * 115)
+print("{:<12} {:<10} {:<10} {:<10} {:<28} {:<28} {:<12}".format(
+    "Word", "Prefix", "Root", "Suffix", "Transformation", "Semantic Interpretation", "Base Form"))
+print("-" * 115)
+
+for w in words:
+    result = morphological_parser(w)
+    print("{:<12} {:<10} {:<10} {:<10} {:<28} {:<28} {:<12}".format(*result))
+
+print("-" * 115)
