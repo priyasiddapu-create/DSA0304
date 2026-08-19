@@ -1,0 +1,64 @@
+# First-Order Predicate Calculus - Smart Manufacturing
+
+# Production data
+machines = {
+    "M1": "Active",
+    "M2": "Active",
+    "M3": "Maintenance",
+    "M4": "Active"
+}
+
+# Produces(machine, product)
+produces = {
+    "M1": "Gear",
+    "M2": "Shaft",
+    "M3": "Gear",
+    "M4": "Bolt"
+}
+
+# FOPC rules:
+# Active(x) -> Producing(x)
+# Produces(x,y) AND Active(x) -> Available(y)
+# Maintenance(x) -> NOT Producing(x)
+
+producing = []
+not_producing = []
+available = []
+
+for machine, status in machines.items():
+
+    if status == "Active":
+        producing.append(machine)
+
+        # Produces(x,y) AND Active(x) -> Available(y)
+        if machine in produces:
+            available.append(produces[machine])
+
+    elif status == "Maintenance":
+        not_producing.append(machine)
+
+print("FIRST-ORDER PREDICATE CALCULUS")
+print("\nProduction Data:")
+for m, s in machines.items():
+    print(f"{s}({m})")
+
+print("\nProducing Machines:", producing)
+print("Non-Producing Machines:", not_producing)
+
+print("\nCurrently Available Products:", available)
+
+# Check whether Gear production is affected
+gear_affected = False
+
+for machine in not_producing:
+    if produces.get(machine) == "Gear":
+        gear_affected = True
+
+if gear_affected:
+    print("\nGear production is affected by maintenance.")
+else:
+    print("\nGear production is not affected by maintenance.")
+
+print("\nConclusion:")
+print("Predicate logic helps represent machine states and derive")
+print("production and availability decisions automatically.")

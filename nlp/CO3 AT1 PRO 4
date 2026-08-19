@@ -1,0 +1,55 @@
+from collections import Counter, defaultdict
+
+# Training corpus (word, tag)
+train = [
+    [("the","DT"),("student","NN"),("reads","VB"),("book","NN")],
+    [("she","PRP"),("plays","VB"),("quickly","RB")],
+    [("the","DT"),("teacher","NN"),("is","VB"),("happy","JJ")]
+]
+
+lexicon = dict(sum([list(s) for s in train], []))
+
+# ---------- Rule Based ----------
+def rule_based(words):
+    return [(w, lexicon.get(w, "NN")) for w in words]
+
+# ---------- Stochastic ----------
+wt = defaultdict(Counter)
+tt = defaultdict(Counter)
+
+for s in train:
+    prev = "<S>"
+    for w,t in s:
+        wt[w][t] += 1
+        tt[prev][t] += 1
+        prev = t
+
+def stochastic(words):
+    ans = []
+    prev = "<S>"
+    for w in words:
+        tags = wt[w] or Counter({"NN":1})
+        tag = max(tags, key=lambda t:
+                  tags[t] * tt[prev][t])
+        ans.append((w, tag))
+        prev = tag
+    return ans
+
+# ---------- Transformation Based ----------
+def transform(result):
+    r = result[:]
+    for i,(w,t) in enumerate(r):
+        if t == "NN" and i > 0 and r[i-1][1] == "PRP":
+            r[i] = (w,"VB")       # NN -> VB
+    return r
+
+# ---------- Test ----------
+sentence = "she plays quickly".split()
+gi
+r = rule_based(sentence)
+s = stochastic(sentence)
+t = transform(r)
+
+print("Rule Based:", r)
+print("Stochastic:", s)
+print("Transformation:", t)

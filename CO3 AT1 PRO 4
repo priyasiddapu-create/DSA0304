@@ -1,0 +1,155 @@
+from collections import Counter, defaultdict
+
+# ---------------- TRAINING CORPUS ----------------
+train = [
+    [("the","DT"), ("student","NN"), ("is","VBZ"),
+     ("reading","VBG"), ("a","DT"), ("book","NN")],
+
+    [("the","DT"), ("teacher","NN"), ("is","VBZ"),
+     ("teaching","VBG"), ("students","NNS")],
+
+    [("she","PRP"), ("is","VBZ"), ("writing","VBG"),
+     ("a","DT"), ("program","NN")],
+
+    [("he","PRP"), ("plays","VBZ"), ("football","NN")],
+
+    [("the","DT"), ("good","JJ"), ("student","NN"),
+     ("works","VBZ"), ("quickly","RB")]
+]
+
+# ---------------- LEXICAL DICTIONARY ----------------
+lexicon = {
+    "the":"DT", "a":"DT", "an":"DT",
+    "student":"NN", "teacher":"NN", "book":"NN",
+    "program":"NN", "football":"NN", "students":"NNS",
+    "she":"PRP", "he":"PRP", "they":"PRP",
+    "is":"VBZ", "are":"VBP", "am":"VBP",
+    "plays":"VBZ", "works":"VBZ",
+    "reading":"VBG", "writing":"VBG",
+    "teaching":"VBG",
+    "good":"JJ", "bad":"JJ",
+    "quickly":"RB",
+    "in":"IN", "on":"IN", "with":"IN",
+    "and":"CC", "or":"CC"
+}
+
+# ---------------- RULE-BASED TAGGER ----------------
+def rule_based(sentence):
+    words = sentence.lower().split()
+    tags = []
+
+    for w in words:
+        if w in lexicon:
+            tag = lexicon[w]
+        elif w.endswith("ing"):
+            tag = "VBG"
+        elif w.endswith("ly"):
+            tag = "RB"
+        elif w.endswith("ed"):
+            tag = "VBD"
+        elif w.endswith("s"):
+            tag = "NNS"
+        else:
+            tag = "NN"
+
+        tags.append((w, tag))
+
+    return tags
+
+
+# ---------------- STOCHASTIC TAGGER ----------------
+emission = defaultdict(Counter)
+transition = defaultdict(Counter)
+
+for sent in train:
+    prev = "<START>"
+
+    for word, tag in sent:
+        emission[word][tag] += 1
+        transition[prev][tag] += 1
+        prev = tag
+
+
+def stochastic(sentence):
+    words = sentence.lower().split()
+    result = []
+    prev = "<START>"
+
+    for word in words:
+        candidates = emission[word]
+
+        if not candidates:
+            # Unknown words
+            tag = "NN"
+        else:
+            scores = {}
+
+            for tag in candidates:
+                e = emission[word][tag]
+                t = transition[prev][tag] + 1
+                scores[tag] = e * t
+
+            tag = max(scores, key=scores.get)
+
+        result.append((word, tag))
+        prev = tag
+
+    return result
+
+
+# ---------------- TRANSFORMATION-BASED TAGGER ----------------
+def transformation(sentence):
+    result = rule_based(sentence)
+
+    for i, (word, tag) in enumerate(result):
+
+        # Noun -> Verb after pronoun
+        if i > 0:
+            prev_tag = result[i-1][1]
+
+            if tag in ["NN", "NNS"] and prev_tag == "PRP":
+                result[i] = (word, "VB")
+
+            # Noun -> Verb after auxiliary
+            elif tag in ["NN", "NNS"] and prev_tag in ["VBZ", "VBP", "VBD"]:
+                result[i] = (word, "VB")
+
+    return result
+
+
+# ---------------- TEST ----------------
+sentences = [
+    "the student is reading",
+    "she plays football",
+    "the good student works quickly"
+]
+
+for sentence in sentences:
+
+    print("\nSentence:", sentence)
+
+    print("\nRule-Based:")
+    print(rule_based(sentence))
+
+    print("\nStochastic:")
+    print(stochastic(sentence))
+
+    print("\nTransformation-Based:")
+    print(transformation(sentence))
+
+
+# ---------------- TAGSET ----------------
+print("\n\nPENN TREEBANK TAGSET USED:")
+print("NN  = Noun")
+print("NNS = Plural noun")
+print("VB  = Base verb")
+print("VBD = Past tense verb")
+print("VBG = Gerund/present participle")
+print("VBP = Non-3rd person present verb")
+print("VBZ = 3rd person present verb")
+print("JJ  = Adjective")
+print("RB  = Adverb")
+print("PRP = Personal pronoun")
+print("DT  = Determiner")
+print("IN  = Preposition")
+print("CC  = Conjunction")

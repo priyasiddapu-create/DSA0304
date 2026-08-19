@@ -1,0 +1,107 @@
+import re
+
+sentence = (
+    "The doctor who reviewed the patient last week recommends "
+    "starting medication and scheduling a follow-up visit in Chennai."
+)
+
+# --------------------------------------------------
+# 1. CFG: Basic syntactic structure
+# --------------------------------------------------
+cfg = {
+    "S": "NP VP",
+    "NP": "Det N RelativeClause",
+    "VP": "V GerundPhrase Conjunction GerundPhrase",
+    "RelativeClause": "Pronoun V NP Time",
+    "GerundPhrase": "V NP",
+    "PP": "P Location"
+}
+
+print("=== CFG Structure ===")
+for rule, value in cfg.items():
+    print(rule, "->", value)
+
+
+# --------------------------------------------------
+# 2. Feature Structures: agreement
+# --------------------------------------------------
+features = {
+    "doctor": {"NUMBER": "singular"},
+    "recommends": {"NUMBER": "singular"},
+    "patient": {"NUMBER": "singular"}
+}
+
+print("\n=== Feature Structure ===")
+for word, feature in features.items():
+    print(word, ":", feature)
+
+if features["doctor"]["NUMBER"] == features["recommends"]["NUMBER"]:
+    print("Subject-Verb Agreement: Correct")
+else:
+    print("Subject-Verb Agreement: Error")
+
+
+# --------------------------------------------------
+# 3. PCFG-style ambiguity resolution
+# --------------------------------------------------
+parses = {
+    "doctor recommends actions": 0.90,
+    "patient recommends actions": 0.10
+}
+
+best_parse = max(parses, key=parses.get)
+
+print("\n=== PCFG Ranking ===")
+for parse, probability in parses.items():
+    print(parse, ":", probability)
+
+print("Selected:", best_parse)
+
+
+# --------------------------------------------------
+# 4. Medical sub-categorization frames
+# --------------------------------------------------
+frames = {
+    "review": "Doctor -> reviews -> Patient",
+    "recommend": "Doctor -> recommends -> Treatment/Action",
+    "start": "Patient -> starts -> Medication",
+    "schedule": "Patient -> schedules -> Follow-up"
+}
+
+print("\n=== Sub-categorization Frames ===")
+for verb, frame in frames.items():
+    print(verb, ":", frame)
+
+
+# --------------------------------------------------
+# 5. Entity and action extraction
+# --------------------------------------------------
+doctor = re.search(r"The (doctor)", sentence)
+patient = re.search(r"the (patient)", sentence)
+location = re.search(r"in ([A-Z][a-z]+)", sentence)
+
+print("\n=== Structured Output ===")
+
+print("Doctor :", doctor.group(1) if doctor else "Not found")
+print("Patient:", patient.group(1) if patient else "Not found")
+
+print("Actions:")
+print("1. Start medication")
+print("2. Schedule follow-up visit")
+
+print("Location:", location.group(1) if location else "Not found")
+
+print("\n=== Final Medical Record ===")
+record = {
+    "Diagnosis": "Not explicitly mentioned",
+    "Doctor": "doctor",
+    "Patient": "patient",
+    "Actions": [
+        "start medication",
+        "schedule follow-up visit"
+    ],
+    "Location": "Chennai"
+}
+
+for key, value in record.items():
+    print(key, ":", value)

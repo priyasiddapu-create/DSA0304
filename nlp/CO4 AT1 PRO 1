@@ -1,0 +1,49 @@
+# Semantic Representation in Telecom Chatbot
+
+queries = {
+    "Q1": ("Activate international roaming", "ACTIVATE(Roaming, Customer)"),
+    "Q2": ("Deactivate caller tune", "DEACTIVATE(CallerTune, Customer)"),
+    "Q3": ("Check data balance", "QUERY(DataBalance, Customer)"),
+    "Q4": ("Enable 5G service", "ACTIVATE(5GService, Customer)")
+}
+
+# Actual and predicted intents
+actual = {
+    "Q1": "Activate Roaming",
+    "Q2": "Deactivate Caller Tune",
+    "Q3": "Query Data Balance",
+    "Q4": "Activate 5G Service"
+}
+
+predicted = {
+    "Q1": "Activate Roaming",
+    "Q2": "Activate Caller Tune",
+    "Q3": "Query Data Balance",
+    "Q4": "Activate 5G Service"
+}
+
+# Display semantic representations
+print("SEMANTIC REPRESENTATIONS\n")
+for q, (text, meaning) in queries.items():
+    print(q, ":", text)
+    print("Meaning:", meaning)
+
+# Find errors
+print("\nINTENT EVALUATION")
+correct = 0
+
+for q in actual:
+    if actual[q] == predicted[q]:
+        print(q, ": Correct")
+        correct += 1
+    else:
+        print(q, ": Error")
+        print(" Actual   :", actual[q])
+        print(" Predicted:", predicted[q])
+
+accuracy = correct / len(actual) * 100
+print("\nAccuracy:", accuracy, "%")
+
+print("\nConclusion:")
+print("Q2 has a semantic error because DEACTIVATE was predicted as ACTIVATE.")
+print("Accurate semantic representation improves chatbot decision accuracy.")

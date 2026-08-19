@@ -1,0 +1,113 @@
+from collections import Counter
+import re
+
+# ---------------- CORPUS ----------------
+text = """
+the student is studying
+the student is learning
+the student is reading
+the student is writing
+the teacher is teaching
+the teacher is helping the student
+the student is learning python
+python is easy to learn
+python is a programming language
+machine learning is useful
+machine learning is interesting
+the student uses python
+"""
+
+# Tokenize
+sents = [re.findall(r'\w+', s.lower()) for s in text.split('\n') if s.strip()]
+
+# ---------------- COUNTS ----------------
+uni = Counter(w for s in sents for w in s)
+bi = Counter((s[i], s[i+1]) for s in sents for i in range(len(s)-1))
+tri = Counter((s[i], s[i+1], s[i+2])
+              for s in sents for i in range(len(s)-2))
+
+N = sum(uni.values())
+
+# ---------------- PROBABILITIES ----------------
+def P1(w):
+    return uni[w] / N
+
+def P2(w1, w2):
+    return bi[(w1, w2)] / uni[w1] if uni[w1] else 0
+
+def P3(w1, w2, w3):
+    return tri[(w1, w2, w3)] / bi[(w1, w2)] if bi[(w1, w2)] else 0
+
+# ---------------- BACKOFF ----------------
+def backoff(w1, w2, w3):
+    if tri[(w1, w2, w3)]:
+        return P3(w1, w2, w3), "Trigram"
+    elif bi[(w2, w3)]:
+        return P2(w2, w3), "Bigram"
+    else:
+        return P1(w3), "Unigram"
+
+# ---------------- DELETED INTERPOLATION ----------------
+# Suitable fixed interpolation weights
+l1, l2, l3 = 0.2, 0.3, 0.5
+
+def interpolation(w1, w2, w3):
+    return (l1 * P1(w3) +
+            l2 * P2(w2, w3) +
+            l3 * P3(w1, w2, w3))
+
+# ---------------- PREDICTION ----------------
+query = input("Enter sentence: ").lower().split()
+
+# Need at least 2 words
+if len(query) < 2:
+    print("Enter at least two words.")
+    exit()
+
+w1, w2 = query[-2], query[-1]
+
+words = list(uni.keys())
+
+unsmooth = []
+back = []
+interp = []
+
+for w in words:
+    # Unsmoothed trigram
+    p = P3(w1, w2, w)
+    unsmooth.append((w, p))
+
+    # Backoff
+    p, method = backoff(w1, w2, w)
+    back.append((w, p, method))
+
+    # Deleted interpolation
+    p = interpolation(w1, w2, w)
+    interp.append((w, p))
+
+# Sort
+unsmooth.sort(key=lambda x: x[1], reverse=True)
+back.sort(key=lambda x: x[1], reverse=True)
+interp.sort(key=lambda x: x[1], reverse=True)
+
+# ---------------- RESULTS ----------------
+print("\nUNSMOOTHED TRIGRAM:")
+print(unsmooth[:5])
+
+print("\nBACKOFF MODEL:")
+print(back[:5])
+
+print("\nDELETED INTERPOLATION:")
+print(interp[:5])
+
+# ---------------- ZERO PROBABILITY DEMO ----------------
+test_word = "computer"
+
+print("\nZero probability demonstration:")
+print("P(trigram) =", P3(w1, w2, test_word))
+
+if P3(w1, w2, test_word) == 0:
+    print("Trigram unseen -> probability is 0.")
+
+print("\nBackoff for", test_word, ":",
+      backoff(w1, w2, test_word))

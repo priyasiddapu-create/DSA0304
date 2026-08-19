@@ -1,0 +1,29 @@
+
+
+nlp = spacy.load("en_core_web_sm")
+
+sentences = [
+    "Doctor prescribed medicine to patient.",
+    "Patient reported severe headache.",
+    "Nurse monitored patient continuously.",
+    "Medicine reduced blood pressure."
+]
+
+for sentence in sentences:
+    doc = nlp(sentence)
+    print("\nSentence:", sentence)
+
+    for token in doc:
+        if token.dep_ in ["nsubj", "dobj", "pobj"]:
+            if token.dep_ == "nsubj":
+                role = "Agent"
+            elif token.dep_ == "dobj":
+                role = "Theme/Patient"
+            else:
+                role = "Recipient"
+
+            print(token.text, "->", role)
+
+    print("Dependencies:")
+    for token in doc:
+        print(token.text, "->", token.dep_, "->", token.head.text)

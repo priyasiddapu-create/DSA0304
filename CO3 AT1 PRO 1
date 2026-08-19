@@ -1,0 +1,80 @@
+import re
+from collections import Counter
+
+# Corpus
+text = """
+The student is studying.
+The student is learning.
+The student is reading.
+The student is writing.
+The teacher is teaching.
+The teacher is helping the student.
+Python is easy to learn.
+Python is a programming language.
+Machine learning is useful.
+"""
+
+# Tokenization
+sentences = re.split(r'[.!?]+', text.lower())
+sentences = [re.findall(r'\b\w+\b', s) for s in sentences if s.strip()]
+
+# Select N
+n = int(input("Enter N (1, 2, or 3): "))
+
+# Create N-grams
+ngrams = []
+for s in sentences:
+    for i in range(len(s) - n + 1):
+        ngrams.append(tuple(s[i:i+n]))
+
+counts = Counter(ngrams)
+total = sum(counts.values())
+
+# Display counts and probabilities
+print(f"\n{n}-gram Counts and Probabilities:")
+for gram, count in counts.items():
+    if n == 1:
+        prob = count / total
+    else:
+        prefix = gram[:-1]
+        prefix_count = sum(v for k, v in counts.items()
+                            if k[:-1] == prefix)
+        prob = count / prefix_count if prefix_count else 0
+
+    print(gram, "Count =", count, "P =", round(prob, 4))
+
+# Prediction
+sentence = input("\nEnter sentence (e.g. The student is): ").lower()
+words = sentence.split()
+
+if n == 1:
+    candidates = [(g[0], c / total) for g, c in counts.items()]
+
+elif n == 2:
+    candidates = []
+    for g, c in counts.items():
+        if g[0] == words[-1]:
+            prefix_count = sum(v for k, v in counts.items()
+                               if k[0] == words[-1])
+            candidates.append((g[1], c / prefix_count))
+
+else:
+    candidates = []
+    if len(words) >= 2:
+        for g, c in counts.items():
+            if g[:2] == tuple(words[-2:]):
+                prefix_count = sum(v for k, v in counts.items()
+                                   if k[:2] == tuple(words[-2:]))
+                candidates.append((g[2], c / prefix_count))
+
+# Top 5 predictions
+candidates.sort(key=lambda x: x[1], reverse=True)
+
+print("\nTop-5 Predictions:")
+for word, prob in candidates[:5]:
+    print(word, "->", round(prob, 4))
+
+# Unseen N-gram demonstration
+unseen = tuple(["unknown"] * n)
+print("\nUnseen N-gram:", unseen)
+print("Probability =", 0)

@@ -1,0 +1,70 @@
+# CFG vs PCFG vs Neural Parsing
+# Example: "She saw the man with a telescope."
+
+sentence = "She saw the man with a telescope."
+
+print("Sentence:", sentence)
+
+# ------------------------------------------------
+# 1. CFG
+# ------------------------------------------------
+print("\n--- CFG Parsing ---")
+
+cfg_parses = [
+    "She saw [the man] [with a telescope].",
+    "She saw [the man with a telescope]."
+]
+
+for i, parse in enumerate(cfg_parses, 1):
+    print(f"Parse {i}: {parse}")
+
+print("CFG identifies both possible structures.")
+print("However, CFG does not know which meaning is more likely.")
+
+
+# ------------------------------------------------
+# 2. PCFG
+# ------------------------------------------------
+print("\n--- PCFG Parsing ---")
+
+pcfg = {
+    "She used telescope to see the man": 0.75,
+    "The man had the telescope": 0.25
+}
+
+for meaning, probability in pcfg.items():
+    print(meaning, "->", probability)
+
+best = max(pcfg, key=pcfg.get)
+
+print("Most probable interpretation:", best)
+
+
+# ------------------------------------------------
+# 3. Neural Parsing
+# ------------------------------------------------
+print("\n--- Neural Parsing ---")
+
+context = {
+    "sentence": sentence,
+    "context": "She looked through the telescope and saw the man."
+}
+
+print("Context:", context["context"])
+print("Neural parser uses context and learned language patterns.")
+print("Interpretation: She used the telescope to see the man.")
+
+
+# ------------------------------------------------
+# 4. Comparison
+# ------------------------------------------------
+print("\n--- Comparison ---")
+
+print("CFG    : Generates possible parse structures.")
+print("PCFG   : Ranks parses using probabilities.")
+print("Neural : Uses learned context and semantic information.")
+
+print("\nConclusion:")
+print("Neural parsing is generally most effective for real-world NLP.")
+print("PCFG is useful when a lightweight probabilistic parser is required.")
+print("CFG is useful for basic grammatical structure.")

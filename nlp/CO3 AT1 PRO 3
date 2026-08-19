@@ -1,0 +1,522 @@
+import math
+import re
+from collections import Counter
+
+
+# ---------------------------------------------------------
+# 1. TEXT PREPROCESSING
+# ---------------------------------------------------------
+
+def tokenize(text):
+    """
+    Convert text to lowercase and extract words.
+    """
+    return re.findall(r'\b[a-z]+\b', text.lower())
+
+
+def prepare_sentences(text):
+    """
+    Split text into sentences and tokenize each sentence.
+    """
+    raw_sentences = re.split(r'[.!?]+', text)
+
+    sentences = []
+
+    for sentence in raw_sentences:
+        words = tokenize(sentence)
+
+        if words:
+            sentences.append(words)
+
+    return sentences
+
+
+# ---------------------------------------------------------
+# 2. N-GRAM MODEL
+# ---------------------------------------------------------
+
+class NGramModel:
+
+    def __init__(self, n, smoothing=False):
+        self.n = n
+        self.smoothing = smoothing
+
+        self.ngram_counts = Counter()
+        self.context_counts = Counter()
+
+        self.vocabulary = set()
+
+    # -----------------------------------------------------
+    # TRAIN MODEL
+    # -----------------------------------------------------
+
+    def train(self, sentences):
+
+        for sentence in sentences:
+
+            words = ["<s>"] * (self.n - 1) + sentence + ["</s>"]
+
+            self.vocabulary.update(sentence)
+            self.vocabulary.add("</s>")
+
+            for i in range(len(words) - self.n + 1):
+
+                ngram = tuple(words[i:i + self.n])
+
+                self.ngram_counts[ngram] += 1
+
+                if self.n > 1:
+                    context = tuple(words[i:i + self.n - 1])
+                    self.context_counts[context] += 1
+
+    # -----------------------------------------------------
+    # PROBABILITY
+    # -----------------------------------------------------
+
+    def probability(self, word, context=()):
+
+        word = word.lower()
+
+        if self.n == 1:
+
+            count = self.ngram_counts[(word,)]
+            total = sum(self.ngram_counts.values())
+
+            if self.smoothing:
+                V = len(self.vocabulary)
+
+                return (count + 1) / (total + V)
+
+            else:
+
+                if count == 0:
+                    return 0
+
+                return count / total
+
+        else:
+
+            context = tuple(context)
+
+            ngram = context + (word,)
+
+            count = self.ngram_counts[ngram]
+            context_count = self.context_counts[context]
+
+            if self.smoothing:
+
+                V = len(self.vocabulary)
+
+                return (count + 1) / (context_count + V)
+
+            else:
+
+                if context_count == 0:
+                    return 0
+
+                return count / context_count
+
+    # -----------------------------------------------------
+    # WORD PROBABILITY IN SENTENCE
+    # -----------------------------------------------------
+
+    def sentence_probabilities(self, sentence):
+
+        words = sentence.copy()
+
+        padded = ["<s>"] * (self.n - 1) + words
+
+        probabilities = []
+
+        for i in range(self.n - 1, len(padded)):
+
+            word = padded[i]
+
+            if self.n == 1:
+
+                context = ()
+
+            else:
+
+                context = tuple(
+                    padded[i - self.n + 1:i]
+                )
+
+            prob = self.probability(word, context)
+
+            probabilities.append((word, context, prob))
+
+        return probabilities
+
+    # -----------------------------------------------------
+    # ENTROPY
+    # -----------------------------------------------------
+
+    def sentence_entropy(self, sentence):
+
+        probabilities = self.sentence_probabilities(sentence)
+
+        log_probability_sum = 0
+        count = 0
+
+        for word, context, probability in probabilities:
+
+            if probability <= 0:
+                return float("inf")
+
+            log_probability_sum += math.log2(probability)
+            count += 1
+
+        if count == 0:
+            return 0
+
+        return -log_probability_sum / count
+
+    # -----------------------------------------------------
+    # NEXT WORD PREDICTION
+    # -----------------------------------------------------
+
+    def predict_next(self, context, top_k=5):
+
+        results = []
+
+        for word in self.vocabulary:
+
+            probability = self.probability(word, tuple(context))
+
+            if probability > 0:
+                results.append((word, probability))
+
+        results.sort(
+            key=lambda x: x[1],
+            reverse=True
+        )
+
+        return results[:top_k]
+
+
+# ---------------------------------------------------------
+# 3. TRAINING CORPUS
+# ---------------------------------------------------------
+
+training_corpus = """
+the cat sits on the mat.
+the cat likes milk.
+the cat drinks milk.
+the dog sits on the mat.
+the dog likes food.
+the dog eats food.
+the boy plays football.
+the boy likes football.
+the girl plays football.
+the girl likes music.
+the boy reads a book.
+the girl reads a book.
+the cat sleeps on the mat.
+the dog sleeps on the mat.
+the students read books.
+the students study computer science.
+the teacher teaches computer science.
+the teacher likes students.
+the students like the teacher.
+the boy drinks milk.
+the girl drinks milk.
+"""
+
+# ---------------------------------------------------------
+# 4. TEST CORPUS
+# ---------------------------------------------------------
+
+test_corpus = """
+the cat sits on the mat.
+the dog eats food.
+the boy plays football.
+the girl reads a book.
+the students study computer science.
+the cat drinks milk.
+"""
+
+
+# ---------------------------------------------------------
+# 5. PREPARE CORPUS
+# ---------------------------------------------------------
+
+train_sentences = prepare_sentences(training_corpus)
+test_sentences = prepare_sentences(test_corpus)
+
+
+# ---------------------------------------------------------
+# 6. CREATE MODELS
+# ---------------------------------------------------------
+
+models = {}
+
+for n in [1, 2, 3]:
+
+    models[f"Unigram" if n == 1 else
+           f"Bigram" if n == 2 else
+           f"Trigram"] = NGramModel(
+               n,
+               smoothing=False
+           )
+
+
+# Train models
+
+for model in models.values():
+    model.train(train_sentences)
+
+
+# ---------------------------------------------------------
+# 7. CREATE SMOOTHED MODELS
+# ---------------------------------------------------------
+
+smoothed_models = {}
+
+for n in [1, 2, 3]:
+
+    name = (
+        "Unigram" if n == 1
+        else "Bigram" if n == 2
+        else "Trigram"
+    )
+
+    model = NGramModel(
+        n,
+        smoothing=True
+    )
+
+    model.train(train_sentences)
+
+    smoothed_models[name] = model
+
+
+# ---------------------------------------------------------
+# 8. DISPLAY WORD PROBABILITIES
+# ---------------------------------------------------------
+
+print("\n" + "=" * 70)
+print("WORD PROBABILITIES")
+print("=" * 70)
+
+test_sentence = test_sentences[0]
+
+print("\nTest Sentence:")
+print(" ".join(test_sentence))
+
+
+for name, model in models.items():
+
+    print("\n", name)
+
+    probabilities = model.sentence_probabilities(
+        test_sentence
+    )
+
+    for word, context, probability in probabilities:
+
+        if context:
+            context_text = " ".join(context)
+            print(
+                f"P({word} | {context_text}) = "
+                f"{probability:.6f}"
+            )
+
+        else:
+            print(
+                f"P({word}) = "
+                f"{probability:.6f}"
+            )
+
+
+# ---------------------------------------------------------
+# 9. CALCULATE ENTROPY
+# ---------------------------------------------------------
+
+print("\n" + "=" * 70)
+print("ENTROPY COMPARISON")
+print("=" * 70)
+
+
+for name, model in models.items():
+
+    print(f"\n{name}")
+
+    total_entropy = 0
+    valid_sentences = 0
+
+    for i, sentence in enumerate(test_sentences, 1):
+
+        entropy = model.sentence_entropy(sentence)
+
+        print(
+            f"Sentence {i}: "
+            f"{' '.join(sentence)}"
+        )
+
+        if math.isinf(entropy):
+
+            print("Entropy = Infinity (zero probability)")
+
+        else:
+
+            print(
+                f"Entropy = {entropy:.4f} bits"
+            )
+
+            total_entropy += entropy
+            valid_sentences += 1
+
+    if valid_sentences > 0:
+
+        average_entropy = (
+            total_entropy / valid_sentences
+        )
+
+        print(
+            f"Average Entropy = "
+            f"{average_entropy:.4f} bits"
+        )
+
+
+# ---------------------------------------------------------
+# 10. SMOOTHING COMPARISON
+# ---------------------------------------------------------
+
+print("\n" + "=" * 70)
+print("SMOOTHING EFFECT")
+print("=" * 70)
+
+
+for name in models:
+
+    normal_model = models[name]
+    smooth_model = smoothed_models[name]
+
+    normal_entropy = 0
+    smooth_entropy = 0
+
+    normal_valid = 0
+
+    for sentence in test_sentences:
+
+        e1 = normal_model.sentence_entropy(sentence)
+        e2 = smooth_model.sentence_entropy(sentence)
+
+        if not math.isinf(e1):
+
+            normal_entropy += e1
+            normal_valid += 1
+
+        smooth_entropy += e2
+
+    if normal_valid > 0:
+
+        normal_entropy /= normal_valid
+
+    smooth_entropy /= len(test_sentences)
+
+    print(f"\n{name}")
+
+    print(
+        f"Without smoothing: "
+        f"{normal_entropy:.4f}"
+        if normal_valid > 0
+        else
+        "Without smoothing: Infinity"
+    )
+
+    print(
+        f"With Laplace smoothing: "
+        f"{smooth_entropy:.4f}"
+    )
+
+
+# ---------------------------------------------------------
+# 11. HIGH AND LOW ENTROPY SENTENCES
+# ---------------------------------------------------------
+
+print("\n" + "=" * 70)
+print("HIGH AND LOW ENTROPY SENTENCES")
+print("=" * 70)
+
+
+trigram = smoothed_models["Trigram"]
+
+sentence_entropies = []
+
+for sentence in test_sentences:
+
+    entropy = trigram.sentence_entropy(sentence)
+
+    sentence_entropies.append(
+        (" ".join(sentence), entropy)
+    )
+
+
+sentence_entropies.sort(
+    key=lambda x: x[1]
+)
+
+
+print("\nLOW ENTROPY - MORE PREDICTABLE")
+
+for sentence, entropy in sentence_entropies[:2]:
+
+    print(
+        f"{sentence} -> "
+        f"{entropy:.4f} bits"
+    )
+
+
+print("\nHIGH ENTROPY - LESS PREDICTABLE")
+
+for sentence, entropy in sentence_entropies[-2:]:
+
+    print(
+        f"{sentence} -> "
+        f"{entropy:.4f} bits"
+    )
+
+
+# ---------------------------------------------------------
+# 12. TEXT PREDICTION
+# ---------------------------------------------------------
+
+print("\n" + "=" * 70)
+print("NEXT WORD PREDICTION")
+print("=" * 70)
+
+
+prediction_contexts = [
+    ["the", "cat"],
+    ["the", "dog"],
+    ["the", "boy"],
+    ["the", "girl"],
+    ["the", "students"]
+]
+
+
+for context in prediction_contexts:
+
+    predictions = trigram.predict_next(
+        context,
+        top_k=5
+    )
+
+    print(
+        f"\nContext: {' '.join(context)}"
+    )
+
+    if predictions:
+
+        for word, probability in predictions:
+
+            print(
+                f"  {word:15s} "
+                f"{probability:.4f}"
+            )
+
+    else:
+
+        print("  No prediction available.")

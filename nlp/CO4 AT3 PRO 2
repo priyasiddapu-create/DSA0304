@@ -1,0 +1,46 @@
+# Compare Top-Down Parsing and Earley Parsing
+
+sentence = "Book a flight to Delhi"
+
+print("Input:", sentence)
+
+# -----------------------------
+# Top-Down Parsing
+# -----------------------------
+def top_down(words):
+    print("\n--- Top-Down Parsing ---")
+    for word in words:
+        print("Processing:", word)
+
+    print("Starts from the grammar start symbol.")
+    print("May require backtracking for ambiguity.")
+    print("Incomplete input can cause parsing failure.")
+
+
+# -----------------------------
+# Earley Parsing
+# -----------------------------
+def earley(words):
+    print("\n--- Earley Parsing ---")
+    for i, word in enumerate(words):
+        print(f"State {i}: processing '{word}'")
+
+    print("Maintains multiple possible states.")
+    print("Can handle ambiguous grammar.")
+    print("Can process partial/incomplete input.")
+
+
+words = sentence.split()
+
+top_down(words)
+earley(words)
+
+# -----------------------------
+# Comparison
+# -----------------------------
+print("\n--- Comparison ---")
+print("Top-Down : Simple but may suffer from backtracking.")
+print("Earley   : More flexible for ambiguous and incomplete input.")
+
+print("\nConclusion:")
+print("Earley parsing is more suitable for dynamic real-time input.")

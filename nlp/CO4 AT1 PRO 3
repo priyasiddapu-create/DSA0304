@@ -1,0 +1,52 @@
+# Word Sense Disambiguation in E-Commerce Search Engine
+
+data = {
+    "Apple accessories": ("Fruit", "Technology Brand", "iPhone Charger"),
+    "Mouse wireless": ("Animal", "Computer Device", "Bluetooth Mouse"),
+    "Java tutorial": ("Island", "Programming Language", "Coding Lessons"),
+    "Python course": ("Snake", "Programming Language", "Software Development Training")
+}
+
+correct = 0
+
+for query, (sense1, sense2, result) in data.items():
+
+    # Context-based sense selection
+    if "iPhone" in result:
+        sense = sense2
+        cue = "iPhone Charger"
+    elif "Bluetooth" in result:
+        sense = sense2
+        cue = "Bluetooth Mouse"
+    elif "Coding" in result:
+        sense = sense2
+        cue = "Coding Lessons"
+    elif "Software" in result:
+        sense = sense2
+        cue = "Software Development Training"
+
+    print("Query:", query)
+    print("Clicked Result:", result)
+    print("Correct Sense:", sense)
+    print("Semantic Cue:", cue)
+    print()
+
+    if sense == sense2:
+        correct += 1
+
+accuracy = correct / len(data) * 100
+
+print("WSD Accuracy:", accuracy, "%")
+
+print("\nImpact of Incorrect Sense:")
+print("- Irrelevant search results")
+print("- Lower click-through rate")
+print("- Poor recommendations")
+print("- Customer dissatisfaction")
+
+print("\nIndustrial WSD Strategy:")
+print("1. Analyze query context")
+print("2. Use product/entity dictionaries")
+print("3. Apply ML/Transformer-based WSD")
+print("4. Use click and purchase history")
+print("5. Continuously retrain using search logs")

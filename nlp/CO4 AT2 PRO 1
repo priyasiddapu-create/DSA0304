@@ -1,0 +1,74 @@
+# Banking Chatbot: CFG + PCFG + Feature Structure
+
+import re
+
+# -----------------------------
+# 1. Feature Structure
+# -----------------------------
+def check_agreement(subject, verb):
+    singular_subjects = ["customer", "user", "account", "card"]
+    singular_verbs = ["shows", "checks", "has"]
+
+    if subject.lower() in singular_subjects:
+        return verb.lower() in singular_verbs
+    return True
+
+
+# -----------------------------
+# 2. PCFG-style ambiguity ranking
+# -----------------------------
+def parse_query(query):
+    query = query.lower()
+
+    parses = {
+        "transactions_with_card_from_last_month": 0.90,
+        "card_from_last_month": 0.10
+    }
+
+    print("Possible interpretations:")
+    for meaning, probability in parses.items():
+        print(f"{meaning}: {probability}")
+
+    best = max(parses, key=parses.get)
+
+    print("\nBest interpretation:")
+    if best == "transactions_with_card_from_last_month":
+        print("Show transactions made using the card during last month.")
+    else:
+        print("Show transactions involving a card from last month.")
+
+
+# -----------------------------
+# 3. Simple CFG/Earley-style
+#    grammar representation
+# -----------------------------
+grammar = {
+    "S": ["VP"],
+    "VP": ["V NP"],
+    "NP": ["Det N", "Det N PP PP"],
+    "PP": ["P NP"]
+}
+
+print("CFG Rules:")
+for lhs, rhs in grammar.items():
+    print(lhs, "->", " | ".join(rhs))
+
+
+# -----------------------------
+# 4. Test query
+# -----------------------------
+query = "Show me the transactions with the card from last month."
+
+print("\nUser Query:", query)
+parse_query(query)
+
+
+# -----------------------------
+# 5. Agreement test
+# -----------------------------
+print("\nAgreement Tests:")
+print("Customer checks account:",
+      check_agreement("customer", "checks"))
+
+print("Customer check account:",
+      check_agreement("customer", "check"))

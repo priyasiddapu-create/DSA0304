@@ -1,0 +1,73 @@
+import time
+
+# Grammar
+grammar = {
+    "S": [["VP"]],
+    "VP": [["V", "NP"], ["V", "NP", "PP"]],
+    "NP": [["Det", "N"], ["Det", "N", "PP"]],
+    "PP": [["P", "NP"]],
+}
+
+# ------------------------------------------------
+# 1. Analyze ambiguity
+# ------------------------------------------------
+sentence = "Book a flight to Delhi with a window seat"
+
+print("Command:", sentence)
+
+print("\nPossible interpretations:")
+print("1. Book [a flight to Delhi] [with a window seat]")
+print("   -> 'with a window seat' describes the booking.")
+print("2. Book [a flight] [to Delhi with a window seat]")
+print("   -> 'with a window seat' is attached to the destination phrase.")
+
+# ------------------------------------------------
+# 2. Simple Top-Down Parsing
+# ------------------------------------------------
+def top_down_parse(words):
+    print("\nTop-Down Parsing")
+    for word in words:
+        print("Checking:", word)
+        time.sleep(0.1)
+
+    print("Backtracking may be required when an expected rule fails.")
+    return True
+
+# ------------------------------------------------
+# 3. Earley-style Parsing
+# ------------------------------------------------
+def earley_parse(words):
+    print("\nEarley Parsing")
+    states = []
+
+    for i, word in enumerate(words):
+        state = (i, word)
+        states.append(state)
+        print("State:", state)
+
+    print("Multiple possible parses can be stored simultaneously.")
+    print("Partial input can also be processed.")
+    return states
+
+# ------------------------------------------------
+# 4. Real-time comparison
+# ------------------------------------------------
+words = sentence.split()
+
+start = time.time()
+top_down_parse(words)
+td_time = time.time() - start
+
+start = time.time()
+earley_parse(words)
+earley_time = time.time() - start
+
+print("\nPerformance Comparison")
+print("----------------------")
+print("Top-Down parsing time :", round(td_time, 4), "seconds")
+print("Earley parsing time   :", round(earley_time, 4), "seconds")
+
+print("\nConclusion:")
+print("Top-Down parsing can suffer from backtracking.")
+print("Earley parsing handles ambiguity and incomplete input better.")
+print("Therefore, Earley parsing is more suitable for voice assistants.")

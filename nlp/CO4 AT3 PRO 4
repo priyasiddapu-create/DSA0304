@@ -1,0 +1,79 @@
+# Feature Structures vs Subcategorization Frames
+
+# -----------------------------------------
+# 1. Feature Structures
+# -----------------------------------------
+def check_agreement(subject, verb):
+    features = {
+        "doctor": {"number": "singular"},
+        "doctors": {"number": "plural"},
+        "prescribes": {"number": "singular"},
+        "prescribe": {"number": "plural"}
+    }
+
+    s_num = features.get(subject, {}).get("number")
+    v_num = features.get(verb, {}).get("number")
+
+    return s_num == v_num
+
+
+print("--- Feature Structure ---")
+
+print("The doctor prescribes medicine:",
+      check_agreement("doctor", "prescribes"))
+
+print("The doctor prescribe medicine:",
+      check_agreement("doctor", "prescribe"))
+
+print("The doctors prescribe medicine:",
+      check_agreement("doctors", "prescribe"))
+
+
+# -----------------------------------------
+# 2. Subcategorization Frames
+# -----------------------------------------
+frames = {
+    "eat": ["Subject", "Object"],
+    "give": ["Subject", "Object", "Recipient"],
+    "sleep": ["Subject"],
+    "prescribe": ["Subject", "Object", "Recipient"]
+}
+
+def check_verb_structure(verb, arguments):
+    required = frames.get(verb, [])
+    return required == arguments
+
+
+print("\n--- Subcategorization Frames ---")
+
+print("Doctor prescribes medicine to patient:",
+      check_verb_structure(
+          "prescribe",
+          ["Subject", "Object", "Recipient"]
+      ))
+
+print("Doctor sleeps patient:",
+      check_verb_structure(
+          "sleep",
+          ["Subject", "Object"]
+      ))
+
+
+# -----------------------------------------
+# 3. Comparison
+# -----------------------------------------
+print("\n--- Comparison ---")
+print("Feature Structures:")
+print("- Enforce number/person agreement")
+print("- Check grammatical features")
+
+print("\nSubcategorization Frames:")
+print("- Specify verb arguments")
+print("- Identify required objects/complements")
+
+print("\nConclusion:")
+print("Feature structures are better for enforcing")
+print("grammatical agreement.")
+print("Subcategorization frames are better for")
+print("verb argument structure.")
+print("Using both provides the strongest grammar system.")

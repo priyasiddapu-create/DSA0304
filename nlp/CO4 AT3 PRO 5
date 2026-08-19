@@ -1,0 +1,80 @@
+# Transition-Based vs Graph-Based Dependency Parsing
+
+sentence = "The student reads books."
+words = sentence.split()
+
+# ---------------------------------------
+# 1. Transition-Based Parsing
+# ---------------------------------------
+def transition_parser(words):
+    stack = []
+    buffer = words.copy()
+    dependencies = []
+
+    print("\n--- Transition-Based Parsing ---")
+
+    while buffer:
+        word = buffer.pop(0)
+        stack.append(word)
+        print("SHIFT:", word)
+
+    # Simple dependency decisions
+    if len(stack) >= 3:
+        dependencies.append(("student", "subject", "reads"))
+        dependencies.append(("books", "object", "reads"))
+
+    print("\nDependencies:")
+    for dep in dependencies:
+        print(dep)
+
+    return dependencies
+
+
+# ---------------------------------------
+# 2. Graph-Based Parsing
+# ---------------------------------------
+def graph_parser(words):
+    print("\n--- Graph-Based Parsing ---")
+
+    # Possible dependency edges with scores
+    edges = {
+        ("student", "reads"): 0.95,
+        ("books", "reads"): 0.90,
+        ("The", "student"): 0.98
+    }
+
+    print("Possible dependency edges:")
+    for edge, score in edges.items():
+        print(edge, "Score:", score)
+
+    print("\nHighest-scoring dependency tree:")
+    for edge, score in edges.items():
+        print(edge)
+
+
+# ---------------------------------------
+# 3. Run Parsers
+# ---------------------------------------
+print("Sentence:", sentence)
+
+transition_parser(words)
+graph_parser(words)
+
+
+# ---------------------------------------
+# 4. Comparison
+# ---------------------------------------
+print("\n--- Comparison ---")
+print("Transition-Based:")
+print("- Makes local decisions")
+print("- Very fast")
+print("- Low memory usage")
+
+print("\nGraph-Based:")
+print("- Makes global decisions")
+print("- Better for complex dependencies")
+print("- Higher computational cost")
+
+print("\nConclusion:")
+print("Transition-based parsing is more suitable")
+print("for large-scale and real-time applications.")

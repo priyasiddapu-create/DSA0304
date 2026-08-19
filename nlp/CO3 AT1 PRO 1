@@ -1,0 +1,54 @@
+import re
+from collections import Counter
+
+corpus = """The student is studying machine learning.
+The student is reading a book.
+The student is learning Python.
+The teacher is teaching the student.
+The student is intelligent."""
+
+# Preprocess
+words = re.findall(r'\b[a-z]+\b', corpus.lower())
+
+# N-gram counts
+uni = Counter(words)
+bi = Counter(zip(words, words[1:]))
+tri = Counter(zip(words, words[1:], words[2:]))
+
+n = int(input("Enter N (1/2/3): "))
+
+if n == 1:
+    grams = uni
+elif n == 2:
+    grams = bi
+else:
+    grams = tri
+
+print("\nFrequency and Probability:")
+for g, c in grams.items():
+    if n == 1:
+        p = c / len(words)
+    elif n == 2:
+        p = c / uni[g[0]]
+    else:
+        p = c / bi[g[:2]]
+    print(g, ":", c, "->", round(p, 3))
+
+# Next word prediction
+sentence = input("\nEnter sentence: ").lower().split()
+
+if n == 1:
+    candidates = {w: c/len(words) for w, c in uni.items()}
+elif n == 2:
+    candidates = {g[1]: c/uni[g[0]]
+                  for g, c in bi.items() if g[0] == sentence[-1]}
+else:
+    candidates = {g[2]: c/bi[g[:2]]
+                  for g, c in tri.items() if g[:2] == tuple(sentence[-2:])}
+
+print("\nTop 5 Predictions:")
+for word, prob in sorted(candidates.items(), key=lambda x:x[1], reverse=True)[:5]:
+    print(word, "->", round(prob, 3))
+
+# Unseen N-gram demonstration
+print("\nUnseen N-gram probability:", 0)

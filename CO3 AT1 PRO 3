@@ -1,0 +1,134 @@
+from collections import Counter
+import math
+import re
+
+# ---------------- TRAINING CORPUS ----------------
+train = """
+the student is studying
+the student is learning
+the student is reading
+the teacher is teaching
+the teacher is helping the student
+python is easy to learn
+machine learning is useful
+machine learning is interesting
+the student uses python
+"""
+
+test = """
+the student is learning
+the student is reading
+python is useful
+machine learning is interesting
+"""
+
+# Tokenize
+train = [re.findall(r'\w+', s.lower()) for s in train.split('\n') if s.strip()]
+test = [re.findall(r'\w+', s.lower()) for s in test.split('\n') if s.strip()]
+
+# ---------------- N-GRAM COUNTS ----------------
+uni = Counter(w for s in train for w in s)
+bi = Counter((s[i], s[i+1]) for s in train for i in range(len(s)-1))
+tri = Counter((s[i], s[i+1], s[i+2])
+              for s in train for i in range(len(s)-2))
+
+V = len(uni)
+N = sum(uni.values())
+
+# ---------------- PROBABILITY ----------------
+def prob(ngram, smooth=False):
+    n = len(ngram)
+
+    if n == 1:
+        c = uni[ngram[0]]
+        return (c + 1) / (N + V) if smooth else c / N
+
+    if n == 2:
+        c = bi[ngram]
+        d = uni[ngram[0]]
+        return (c + 1) / (d + V) if smooth else c / d if d else 0
+
+    if n == 3:
+        c = tri[ngram]
+        d = bi[(ngram[0], ngram[1])]
+        return (c + 1) / (d + V) if smooth else c / d if d else 0
+
+
+# ---------------- ENTROPY ----------------
+def entropy(sents, n, smooth=False):
+    logprob = 0
+    words = 0
+
+    for s in sents:
+        for i in range(len(s)):
+            if n == 1:
+                gram = (s[i],)
+            elif n == 2:
+                if i == 0:
+                    continue
+                gram = (s[i-1], s[i])
+            else:
+                if i < 2:
+                    continue
+                gram = (s[i-2], s[i-1], s[i])
+
+            p = prob(gram, smooth)
+
+            if p > 0:
+                logprob += math.log2(p)
+            else:
+                return float("inf")
+
+            words += 1
+
+    return -logprob / words
+
+
+# ---------------- RESULTS ----------------
+print("ENTROPY COMPARISON")
+print("-" * 45)
+
+for n in [1, 2, 3]:
+    e1 = entropy(test, n, False)
+    e2 = entropy(test, n, True)
+
+    print(f"\n{n}-gram:")
+    print("Unsmoothed Entropy :", e1)
+    print("Smoothed Entropy   :", e2)
+
+
+# ---------------- PREDICTION ----------------
+def predict(context, n, smooth=False):
+    words = context.lower().split()
+    candidates = list(uni.keys())
+    result = []
+
+    for w in candidates:
+        if n == 1:
+            p = prob((w,), smooth)
+
+        elif n == 2:
+            p = prob((words[-1], w), smooth)
+
+        else:
+            if len(words) < 2:
+                continue
+            p = prob((words[-2], words[-1], w), smooth)
+
+        result.append((w, p))
+
+    return sorted(result, key=lambda x: x[1], reverse=True)[:5]
+
+
+sentence = input("\nEnter sequence (e.g. the student is): ")
+
+print("\nTop-5 next-word predictions:")
+for word, p in predict(sentence, 3, True):
+    print(word, "->", round(p, 4))
+
+
+# ---------------- HIGH / LOW ENTROPY ----------------
+print("\nINTERPRETATION")
+print("Low entropy  = words are more predictable.")
+print("High entropy = words are less predictable.")
+print("Smoothing prevents zero probabilities for unseen words.")

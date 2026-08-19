@@ -1,0 +1,56 @@
+# CFG Tree vs Dependency Parsing
+
+sentence = "The doctor prescribed medicine to the patient."
+
+# -------------------------------
+# 1. CFG Representation
+# -------------------------------
+cfg = """
+          S
+        /   \\
+      NP     VP
+     /  \\   / | \\
+   Det   N V  NP PP
+   |     | |  |  |
+  The doctor prescribed medicine to patient
+"""
+
+print("Sentence:", sentence)
+
+print("\n--- CFG Tree ---")
+print(cfg)
+
+print("CFG shows:")
+print("S  -> NP VP")
+print("NP -> Det N")
+print("VP -> V NP PP")
+
+
+# -------------------------------
+# 2. Dependency Parsing
+# -------------------------------
+dependencies = [
+    ("doctor", "nsubj", "prescribed"),
+    ("prescribed", "ROOT", "prescribed"),
+    ("medicine", "dobj", "prescribed"),
+    ("patient", "pobj", "to"),
+    ("to", "prep", "prescribed"),
+    ("The", "det", "doctor"),
+    ("the", "det", "patient")
+]
+
+print("\n--- Dependency Structure ---")
+for word, relation, head in dependencies:
+    print(f"{word:10} -> {relation:6} -> {head}")
+
+
+# -------------------------------
+# 3. Comparison
+# -------------------------------
+print("\n--- Comparison ---")
+print("CFG: Shows hierarchical phrase structure.")
+print("Dependency Parsing: Shows direct word relationships.")
+
+print("\nConclusion:")
+print("Dependency parsing is more effective for capturing")
+print("relationships between words such as subject and object.")
