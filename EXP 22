@@ -1,0 +1,28 @@
+import nltk
+from nltk import word_tokenize, pos_tag
+
+nltk.download('punkt')
+nltk.download('averaged_perceptron_tagger_eng')
+
+text = "Ravi went to the shop. He bought a book. The book was interesting. He read it."
+
+words = word_tokenize(text)
+tags = pos_tag(words)
+
+pronouns = {
+    "he", "she", "it", "they", "him", "her", "them"
+}
+
+# Store recent nouns
+nouns = []
+
+print("Reference Resolution:\n")
+
+for word, tag in tags:
+    if tag.startswith("NN"):
+        nouns.append(word)
+
+    if word.lower() in pronouns:
+        if nouns:
+            reference = nouns[-1]
+            print(f"{word} → {reference}")

@@ -1,0 +1,49 @@
+grammar = {
+    "S": [(["NP", "VP"], 1.0)],
+    "NP": [(["Det", "N"], 0.6), (["Name"], 0.4)],
+    "VP": [(["V", "NP"], 0.7), (["V"], 0.3)],
+    "Det": [(["the"], 1.0)],
+    "N": [(["boy"], 0.5), (["ball"], 0.5)],
+    "V": [(["kicked"], 1.0)],
+    "Name": [(["John"], 1.0)]
+}
+
+sentence = "the boy kicked the ball".split()
+
+def parse(symbol, words, pos=0):
+    if symbol not in grammar:
+        if pos < len(words) and symbol.lower() == words[pos].lower():
+            return pos + 1, 1.0
+        return None, 0
+
+    best_pos = None
+    best_prob = 0
+
+    for rule, prob in grammar[symbol]:
+        p = pos
+        total = prob
+        valid = True
+
+        for item in rule:
+            p, child_prob = parse(item, words, p)
+
+            if p is None:
+                valid = False
+                break
+
+            total *= child_prob
+
+        if valid and total > best_prob:
+            best_pos = p
+            best_prob = total
+
+    return best_pos, best_prob
+
+
+pos, probability = parse("S", sentence)
+
+if pos == len(sentence):
+    print("Sentence Accepted")
+    print("Probability:", probability)
+else:
+    print("Sentence Rejected")

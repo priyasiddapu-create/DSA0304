@@ -1,0 +1,31 @@
+from nltk.corpus import wordnet
+from nltk.tokenize import word_tokenize
+
+def lesk(sentence, word):
+    context = set(word_tokenize(sentence.lower()))
+    best_synset = None
+    max_overlap = 0
+
+    for synset in wordnet.synsets(word):
+        signature = set(word_tokenize(synset.definition().lower()))
+
+        for example in synset.examples():
+            signature.update(word_tokenize(example.lower()))
+
+        overlap = len(context & signature)
+
+        if overlap > max_overlap:
+            max_overlap = overlap
+            best_synset = synset
+
+    return best_synset
+
+
+sentence = "I went to the bank to deposit money."
+word = "bank"
+
+result = lesk(sentence, word)
+
+print("Word:", word)
+print("Meaning:", result.definition())
+print("Synset:", result.name())

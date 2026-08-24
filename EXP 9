@@ -1,0 +1,39 @@
+import re
+
+def pos_tag(sentence):
+    words = sentence.split()
+    tags = []
+
+    for word in words:
+        w = re.sub(r'[^\w]', '', word.lower())
+
+        if re.match(r'^(the|a|an)$', w):
+            tag = "DT"          # Determiner
+        elif re.match(r'^(he|she|it|they|we|i|you)$', w):
+            tag = "PRP"         # Pronoun
+        elif re.match(r'.*ing$', w):
+            tag = "VBG"         # Verb
+        elif re.match(r'.*ed$', w):
+            tag = "VBD"         # Past Verb
+        elif re.match(r'.*ly$', w):
+            tag = "RB"          # Adverb
+        elif re.match(r'.*(ous|ful|able|ive)$', w):
+            tag = "JJ"          # Adjective
+        elif re.match(r'^(in|on|at|by|with|for|from|to)$', w):
+            tag = "IN"          # Preposition
+        elif re.match(r'^(and|or|but)$', w):
+            tag = "CC"          # Conjunction
+        elif re.match(r'.*s$', w):
+            tag = "NNS"         # Plural Noun
+        else:
+            tag = "NN"          # Noun
+
+        tags.append((word, tag))
+
+    return tags
+
+
+sentence = "The beautiful girl is running quickly in the garden"
+print("POS Tags:")
+for word, tag in pos_tag(sentence):
+    print(word, "->", tag)

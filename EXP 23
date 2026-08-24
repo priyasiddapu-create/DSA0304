@@ -1,0 +1,36 @@
+import nltk
+from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.metrics.pairwise import cosine_similarity
+
+nltk.download('punkt')
+
+# Input text
+text = """Ravi went to the library.
+He borrowed a book.
+The book was about Python programming.
+Ravi read the book carefully."""
+
+# Split into sentences
+sentences = nltk.sent_tokenize(text)
+
+# Convert sentences into TF-IDF vectors
+vectorizer = TfidfVectorizer()
+vectors = vectorizer.fit_transform(sentences)
+
+# Calculate similarity between consecutive sentences
+scores = []
+
+for i in range(len(sentences) - 1):
+    score = cosine_similarity(vectors[i], vectors[i + 1])[0][0]
+    scores.append(score)
+    print(f"Sentence {i+1} → Sentence {i+2}: {score:.2f}")
+
+# Overall coherence score
+coherence = sum(scores) / len(scores)
+
+print("\nOverall Coherence Score:", round(coherence, 2))
+
+if coherence >= 0.3:
+    print("Result: Text is Coherent")
+else:
+    print("Result: Text is Not Coherent")

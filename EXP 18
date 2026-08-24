@@ -1,0 +1,17 @@
+import re
+
+def parse_fopc(expression):
+    expression = expression.strip()
+
+    # Predicate: P(x), Loves(John, Mary)
+    pattern = r'^[A-Za-z]+\(.*\)$'
+
+    if re.match(pattern, expression):
+        print("Valid FOPC expression")
+        print("Expression:", expression)
+    else:
+        print("Invalid FOPC expression")
+
+
+expr = input("Enter FOPC expression: ")
+parse_fopc(expr)

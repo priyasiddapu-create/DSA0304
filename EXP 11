@@ -1,11 +1,37 @@
-# Simple CFG
-g = {
-    "S": ["I run", "You eat"]
+rammar = {
+    "S": [["NP", "VP"]],
+    "NP": [["Det", "N"]],
+    "VP": [["V", "NP"]],
+    "Det": [["the"]],
+    "N": [["boy"], ["ball"]],
+    "V": [["kicked"]]
 }
 
-s = input("Enter sentence: ")
+def parse(symbol, words, pos=0):
+    if symbol not in grammar:
+        return pos + 1 if pos < len(words) and symbol == words[pos] else None
 
-if s in g["S"]:
-    print("Accepted")
+    for rule in grammar[symbol]:
+        p = pos
+        success = True
+
+        for item in rule:
+            p = parse(item, words, p)
+            if p is None:
+                success = False
+                break
+
+        if success:
+            return p
+
+    return None
+
+
+sentence = "the boy kicked the ball".split()
+
+result = parse("S", sentence)
+
+if result == len(sentence):
+    print("Sentence Accepted")
 else:
-    print("Rejected")
+    print("Sentence Rejected")

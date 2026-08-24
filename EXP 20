@@ -1,0 +1,25 @@
+from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.metrics.pairwise import cosine_similarity
+
+documents = [
+    "Python is a programming language",
+    "Python is used for machine learning",
+    "Machine learning is used in artificial intelligence",
+    "Java is a programming language"
+]
+
+query = "Python programming"
+
+vectorizer = TfidfVectorizer()
+
+tfidf = vectorizer.fit_transform(documents)
+query_tfidf = vectorizer.transform([query])
+
+scores = cosine_similarity(query_tfidf, tfidf)[0]
+
+ranking = scores.argsort()[::-1]
+
+print("Document Ranking:")
+
+for i in ranking:
+    print(f"Document {i+1}: {scores[i]:.4f}")

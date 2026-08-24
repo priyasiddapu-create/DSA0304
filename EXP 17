@@ -1,0 +1,12 @@
+from nltk.corpus import wordnet
+
+word = "happy"
+
+synsets = wordnet.synsets(word)
+
+print("Synsets of", word)
+
+for syn in synsets:
+    print("\nSynset:", syn.name())
+    print("Meaning:", syn.definition())
+    print("Examples:", syn.examples())

@@ -1,0 +1,29 @@
+grammar = {
+    "singular": ["he", "she", "the boy", "the girl"],
+    "plural": ["they", "we", "the boys", "the girls"]
+}
+
+singular_verbs = ["is", "runs", "plays", "eats"]
+plural_verbs = ["are", "run", "play", "eat"]
+
+def check_agreement(sentence):
+    words = sentence.lower().split()
+
+    subject = words[0]
+    verb = words[1]
+
+    if subject in ["he", "she"]:
+        return verb in singular_verbs
+
+    elif subject in ["they", "we"]:
+        return verb in plural_verbs
+
+    return False
+
+
+sentence = input("Enter a sentence: ")
+
+if check_agreement(sentence):
+    print("Agreement is correct")
+else:
+    print("Agreement is incorrect")

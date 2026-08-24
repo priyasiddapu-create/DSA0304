@@ -1,0 +1,42 @@
+import nltk
+from nltk import word_tokenize, pos_tag
+from nltk.chunk import RegexpParser
+
+# Download required resources once
+nltk.download('punkt')
+nltk.download('averaged_perceptron_tagger_eng')
+
+# Input sentence
+sentence = "The smart student reads a book in the library."
+
+# Tokenize and POS tag
+words = word_tokenize(sentence)
+tags = pos_tag(words)
+
+# Grammar for noun phrases
+grammar = r"""
+    NP: {<DT>?<JJ.*>*<NN.*>+}
+"""
+
+# Extract noun phrases
+parser = RegexpParser(grammar)
+tree = parser.parse(tags)
+
+# Simple semantic meanings
+meanings = {
+    "student": "Person who studies",
+    "book": "A written or printed work",
+    "library": "Place containing books and resources"
+}
+
+print("Sentence:", sentence)
+print("\nNoun Phrases and Meanings:")
+
+for subtree in tree.subtrees():
+    if subtree.label() == "NP":
+        phrase = " ".join(word for word, tag in subtree.leaves())
+        meaning = meanings.get(
+            phrase.lower(),
+            meanings.get(phrase.split()[-1].lower(), "Meaning not defined")
+        )
+        print(f"{phrase} → {meaning}")

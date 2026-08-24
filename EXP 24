@@ -1,0 +1,36 @@
+import re
+
+def dialog_act(sentence):
+    s = sentence.lower().strip()
+
+    if any(word in s for word in ["hello", "hi", "hey", "good morning"]):
+        return "Greeting"
+
+    if s.endswith("?"):
+        if any(word in s for word in ["can you", "could you", "please", "would you"]):
+            return "Request"
+        return "Question"
+
+    if any(word in s for word in ["yes", "no", "sure", "okay"]):
+        return "Answer"
+
+    if any(word in s for word in ["please", "send", "give", "tell"]):
+        return "Request"
+
+    return "Statement"
+
+
+# Given conversation
+dialog = [
+    "Hello!",
+    "Can you help me with my assignment?",
+    "Yes, I can help you.",
+    "Please send me the question.",
+    "The assignment is about NLP."
+]
+
+# Recognize dialog acts
+print("Dialog Act Recognition:\n")
+
+for sentence in dialog:
+    print(sentence, "→", dialog_act(sentence))

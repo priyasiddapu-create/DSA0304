@@ -1,0 +1,16 @@
+from transformers import pipeline
+
+# Load English to French translation model
+translator = pipeline(
+    "translation",
+    model="Helsinki-NLP/opus-mt-en-fr"
+)
+
+# English input
+text = "I am learning Natural Language Processing."
+
+# Translate to French
+result = translator(text)
+
+print("English:", text)
+print("French:", result[0]["translation_text"])
